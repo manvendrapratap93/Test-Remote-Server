@@ -1,6 +1,6 @@
 from fastmcp import FastMCP
 import os
-import sqlite3 # Changed: sqlite3 → aiosqlite
+import aiosqlite  # Changed: sqlite3 → aiosqlite
 import tempfile
 
 # Use temporary directory which should be writable
@@ -10,7 +10,7 @@ CATEGORIES_PATH = os.path.join(os.path.dirname(__file__), "categories.json")
 
 print(f"Database path: {DB_PATH}")
 
-mcp = FastMCP("kharcha Tracker")
+mcp = FastMCP("ExpenseTracker")
 
 
 def init_db():  # Keep as sync for initialization
@@ -46,7 +46,7 @@ init_db()
 async def add_expense(date, amount, category, subcategory="", note=""):  # Changed: added async
     '''Add a new expense entry to the database.'''
     try:
-        async with sqlite3.connect(DB_PATH) as c:  # Changed: added async
+        async with aiosqlite.connect(DB_PATH) as c:  # Changed: added async
             cur = await c.execute(  # Changed: added await
                 "INSERT INTO expenses(date, amount, category, subcategory, note) VALUES (?,?,?,?,?)",
                 (date, amount, category, subcategory, note)
@@ -64,7 +64,7 @@ async def add_expense(date, amount, category, subcategory="", note=""):  # Chang
 async def list_expenses(start_date, end_date):  # Changed: added async
     '''List expense entries within an inclusive date range.'''
     try:
-        async with sqlite3.connect(DB_PATH) as c:  # Changed: added async
+        async with aiosqlite.connect(DB_PATH) as c:  # Changed: added async
             cur = await c.execute(  # Changed: added await
                 """
                 SELECT id, date, amount, category, subcategory, note
@@ -84,7 +84,7 @@ async def list_expenses(start_date, end_date):  # Changed: added async
 async def summarize(start_date, end_date, category=None):  # Changed: added async
     '''Summarize expenses by category within an inclusive date range.'''
     try:
-        async with sqlite3 .connect(DB_PATH) as c:  # Changed: added async
+        async with aiosqlite.connect(DB_PATH) as c:  # Changed: added async
             query = """
                 SELECT category, SUM(amount) AS total_amount, COUNT(*) as count
                 FROM expenses
